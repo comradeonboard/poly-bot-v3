@@ -6,8 +6,9 @@
   "assets": ["btc"],
   "windowSeconds": 300,
   "strategy": {
-    "name": "btc_momentum",
+    "name": "quant_tree",
     "side": "follow_btc",
+    "tradeLeg": "both",
     "betSizeUsdc": 10,
     "maxBetsPerWindow": 1,
     "minSecondsIntoWindow": 60,
@@ -16,7 +17,21 @@
     "minFavoriteOddsPct": 72,
     "maxEntryOddsPct": 90,
     "takeProfitOddsPct": 92,
-    "stopLossOddsPct": 35,
+    "stopLossPct": 35,
     "respectBtcOnOddsFallback": true
+  },
+  "quant": {
+    "nTrees": 8,
+    "learningRate": 0.06,
+    "maxDepth": 2,
+    "minSamplesLeaf": 8,
+    "feePerContractUsd": 0.01,
+    "settlementBufferMinutes": 0.5,
+    "minTurnoverScore": 0.001,
+    "availableCapitalUsdc": 100,
+    "maxTradeUsdc": 10,
+    "maxPositions": 2,
+    "retrainEverySamples": 24,
+    "maxHistory": 60
   }
 }

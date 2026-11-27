@@ -27,16 +27,21 @@ Newest first. Older entries are kept and marked `(previous)` instead of being de
 - Live orders are disabled in this push. No wallet key, token field or backend URL field is exposed in the UI.
 ## Scope right now
 
-This first push is the data and signal foundation. It does **not** place orders.
+This is a local machine with a remote display, not a hosted bot.
 
+- The Node service runs on this laptop and starts the feed automatically with `npm start`.
+- GitHub Pages only displays the machine status. It never sends trades.
 - Mode: `observe`
 - Orders enabled: `false`
-- Signal actions: `SIGNAL` or `HOLD`
+- Decision actions: `FUND` or `HOLD`
+- Model: gradient tree ensemble over BTC delta, volatility, time remaining, book imbalance and spread
+- Allocation: entries are ranked by `(pWin - cost) / (cost x tau)` and capital is assigned by score
 - Trades: none
 - Balances: none
 
-A wallet connection and real order layer come in later pushes. This avoids fake
-paper results and keeps the machine honest about what is live.
+A wallet connection and authenticated Polymarket CLOB order layer come in later
+pushes. This avoids fake paper results and keeps the machine honest about what
+is live.
 
 ## Quick start
 
@@ -65,8 +70,20 @@ conservative template.
 | `strategy.betSizeUsdc` | Planned live size, not used while orders are disabled. |
 | `minSecondsIntoWindow` | Earliest entry after window open. |
 | `maxSecondsIntoWindow` | Latest entry before window close. |
+| `quant.nTrees` | Number of gradient trees in the ensemble. |
+| `quant.learningRate` | Shrinkage applied to each tree. |
+| `quant.maxDepth` | Maximum split depth per tree. |
+| `quant.feePerContractUsd` | Fee added to entry cost before turnover scoring. |
+| `quant.availableCapitalUsdc` | Capital available to the ranking layer. |
+| `quant.maxTradeUsdc` | Cap per ranked allocation. |
+| `quant.maxPositions` | Maximum entries funded in one pass. |
+| `quant.minTurnoverScore` | Minimum score required before capital is assigned. |
+| `quant.retrainEverySamples` | Settlements between ensemble retrains. |
 
 ## Strategies
+
+The active strategy is `quant_tree`. The earlier signal rules remain in
+`lib/core.js` as pure, tested helpers for comparison and fallback work.
 
 | Name | Signal |
 |---|---|
@@ -77,18 +94,24 @@ conservative template.
 | `contrarian` | Fade an extreme favorite when the other leg is very cheap. |
 | `btc_mean_revert` | Fade a large BTC move before the window closes. |
 
-Switch strategies by changing `strategy.name` in `config/machine.json` and
-restarting `npm start`.
+The tree ensemble estimates `p_Up` and `p_Down` from market and spot features.
+The turnover layer then ranks both legs and funds only positive-edge entries in
+score order. The model persists to `data/ensemble.json` and retrains as windows
+settle.
 
-Signal rules live in `lib/core.js`. They are pure functions and are covered by
-`npm test`. No network call is made from the decision logic.
+Signal rules live in `lib/core.js`. The model lives in `lib/ensemble.js`,
+features in `lib/features.js` and ranking in `lib/turnover.js`. All are covered
+by `npm test`. No network call is made from the decision logic.
 
 ## Architecture
 
-- `server.js` - local HTTP server and REST API.
+- `server.js` - local HTTP server, REST API and feed autostart.
 - `lib/core.js` - window math, odds gates, strategy decisions, entry window.
 - `lib/polymarket.js` - Gamma discovery, CLOB books, CoinGecko spot prices.
-- `lib/engine.js` - polling state machine, window reference price and logs.
+- `lib/engine.js` - polling state machine, settlement samples and logs.
+- `lib/ensemble.js` - gradient tree ensemble for `p_Up` and `p_Down`.
+- `lib/features.js` - delta, volatility, time and order-book features.
+- `lib/turnover.js` - capital turnover scoring and allocation ranking.
 - `app/` - dashboard source of truth.
 - `docs/` - generated Pages dashboard, rebuilt by `scripts/build-pages.sh`.
 - `scripts/log-update.py` - append only Update Log helper.
@@ -102,6 +125,7 @@ Signal rules live in `lib/core.js`. They are pure functions and are covered by
 - `GET /api/config`
 - `GET /api/markets`
 - `GET /api/logs`
+- `GET /api/ranked`
 - `POST /api/start`
 - `POST /api/stop`
 - `POST /api/refresh`

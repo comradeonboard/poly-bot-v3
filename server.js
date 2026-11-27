@@ -99,6 +99,8 @@ const server = http.createServer(async (req, res) => {
         assets: config.assets,
         windowSeconds: config.windowSeconds,
         strategy: config.strategy,
+        quant: config.quant,
+        model: machine.state.model,
         note: 'Live orders require a wallet connection in a later push.',
       });
     }
@@ -107,6 +109,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && pathname === '/api/logs') {
       return sendJson(res, 200, machine.logs);
+    }
+    if (req.method === 'GET' && pathname === '/api/ranked') {
+      return sendJson(res, 200, machine.state.ranked);
     }
     if (req.method === 'POST' && pathname === '/api/start') {
       await readBody(req);
@@ -128,6 +133,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Poly Bot v3 observe feed on http://${HOST}:${PORT}`);
+  machine.start().catch((error) => {
+    machine.state.errors = [error.message];
+    console.error(`[error] Feed autostart failed: ${error.message}`);
+  });
 });
 
 module.exports = { server, machine };

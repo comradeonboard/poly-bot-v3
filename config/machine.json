@@ -6,8 +6,9 @@
   "assets": ["btc", "eth", "sol", "xrp"],
   "windowSeconds": 300,
   "strategy": {
-    "name": "btc_momentum",
+    "name": "quant_tree",
     "side": "follow_btc",
+    "tradeLeg": "both",
     "betSizeUsdc": 25,
     "maxBetsPerWindow": 1,
     "minSecondsIntoWindow": 45,
@@ -16,7 +17,21 @@
     "minFavoriteOddsPct": 72,
     "maxEntryOddsPct": 95,
     "takeProfitOddsPct": 100,
-    "stopLossOddsPct": 0,
+    "stopLossPct": 0,
     "respectBtcOnOddsFallback": true
+  },
+  "quant": {
+    "nTrees": 12,
+    "learningRate": 0.08,
+    "maxDepth": 2,
+    "minSamplesLeaf": 8,
+    "feePerContractUsd": 0.01,
+    "settlementBufferMinutes": 0.5,
+    "minTurnoverScore": 0.001,
+    "availableCapitalUsdc": 500,
+    "maxTradeUsdc": 25,
+    "maxPositions": 4,
+    "retrainEverySamples": 24,
+    "maxHistory": 80
   }
 }

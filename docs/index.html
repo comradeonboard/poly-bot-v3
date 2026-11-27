@@ -3,25 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Poly Bot v3 - Polymarket Machine</title>
+  <title>Poly Bot v3 - Machine Console</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="shell">
+  <main class="console">
     <header class="topbar">
-      <div>
-        <div class="eyebrow">POLYMARKET MACHINE / V3</div>
-        <h1>Up or Down Signal Console</h1>
+      <div class="brand">
+        <div class="eyebrow">POLYMARKET / LOCAL MACHINE / V3</div>
+        <h1>Quant Tree Turnover Console</h1>
+        <p class="subtitle">The feed runs on this laptop. This page is only the remote display.</p>
       </div>
-      <div class="top-status">
-        <span class="pill" id="statusPill">STOPPED</span>
-        <span class="pill ghost" id="modePill">OBSERVE MODE</span>
+      <div class="status-stack">
+        <div class="status-row">
+          <span class="pill" id="statusPill">STOPPED</span>
+          <span class="pill ghost" id="modePill">OBSERVE MODE</span>
+          <span class="pill ghost" id="ordersPill">ORDERS OFF</span>
+        </div>
+        <div class="hint" id="heartbeat">No heartbeat yet</div>
       </div>
     </header>
 
-    <section class="notice">
-      <strong>No live orders in this push.</strong>
-      <span>The feed reads Polymarket books and shows signals. A wallet connection and order layer come next.</span>
+    <section class="banner">
+      <strong>OBSERVE ONLY.</strong>
+      <span>The machine reads Polymarket books and ranks entries. The wallet and order layer are still disconnected.</span>
+    </section>
+
+    <section class="data-links" aria-label="API links">
+      <article class="link-card">
+        <span class="link-label">GAMMA MARKETS</span>
+        <strong id="gammaLink">CHECKING</strong>
+        <small>gamma-api.polymarket.com</small>
+      </article>
+      <article class="link-card">
+        <span class="link-label">CLOB BOOKS</span>
+        <strong id="clobLink">CHECKING</strong>
+        <small>clob.polymarket.com</small>
+      </article>
+      <article class="link-card">
+        <span class="link-label">SPOT FEED</span>
+        <strong id="spotLink">CHECKING</strong>
+        <small>api.coingecko.com</small>
+      </article>
     </section>
 
     <section class="controls">
@@ -33,30 +56,79 @@
 
     <section class="grid metrics">
       <article class="card metric">
-        <span class="label">Feed</span>
+        <span class="label">MACHINE FEED</span>
         <strong id="feedValue">stopped</strong>
         <small id="feedDetail">No poll yet</small>
       </article>
       <article class="card metric">
-        <span class="label">BTC spot</span>
+        <span class="label">BTC SPOT</span>
         <strong id="spotValue">-</strong>
         <small id="deltaValue">No reference price yet</small>
       </article>
       <article class="card metric">
-        <span class="label">Current signal</span>
+        <span class="label">DECISION</span>
         <strong id="signalValue">HOLD</strong>
         <small id="signalReason">feed_not_started</small>
       </article>
       <article class="card metric">
-        <span class="label">Window</span>
+        <span class="label">TREE ENSEMBLE</span>
+        <strong id="modelValue">0 trees</strong>
+        <small id="modelDetail">0 settlements</small>
+      </article>
+      <article class="card metric">
+        <span class="label">WINDOW</span>
         <strong id="windowValue">-</strong>
-        <small id="strategyValue">btc_momentum</small>
+        <small id="strategyValue">quant_tree</small>
+      </article>
+    </section>
+
+    <section class="grid panels">
+      <article class="card model-card">
+        <div class="section-head">
+          <h2>Tree ensemble</h2>
+          <span class="hint" id="logitValue">logit 0.0000</span>
+        </div>
+        <div class="model-rows">
+          <div class="model-row"><span>Market Up</span><strong id="marketUp">-</strong></div>
+          <div class="model-row"><span>Model Up</span><strong id="modelUp">-</strong></div>
+          <div class="model-row"><span>Model edge</span><strong id="modelEdge">-</strong></div>
+        </div>
+        <div class="feature-label">FEATURE VECTOR</div>
+        <div id="featureList" class="chips"><span class="chip ghost">waiting for feed</span></div>
+        <p class="formula">log(p_Up / p_Down) = F&#8320; + &#951; &#8721; f&#8344;(x)</p>
+      </article>
+
+      <article class="card turnover-card">
+        <div class="section-head">
+          <h2>Capital turnover</h2>
+          <span class="hint" id="capitalValue">$0 available</span>
+        </div>
+        <div class="table-wrap compact">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Leg</th>
+                <th>Entry</th>
+                <th>pWin</th>
+                <th>Edge</th>
+                <th>&tau;</th>
+                <th>Score</th>
+                <th>Allocation</th>
+              </tr>
+            </thead>
+            <tbody id="rankedRows">
+              <tr><td colspan="8" class="empty">No ranked entries yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="formula">Score = ($1 &times; p - C) / (C &times; &tau;)</p>
       </article>
     </section>
 
     <section class="card book-card">
       <div class="section-head">
-        <h2>Live 5 minute books</h2>
+        <h2>Live books and model edge</h2>
         <span class="hint" id="marketCount">0 markets</span>
       </div>
       <div class="table-wrap">
@@ -67,13 +139,15 @@
               <th>Question</th>
               <th>Up</th>
               <th>Down</th>
-              <th>Best bid</th>
-              <th>Best ask</th>
+              <th>Model Up</th>
+              <th>Edge</th>
+              <th>Bid</th>
+              <th>Ask</th>
               <th>Liquidity</th>
             </tr>
           </thead>
           <tbody id="marketRows">
-            <tr><td colspan="7" class="empty">Start the feed to load live books.</td></tr>
+            <tr><td colspan="9" class="empty">Start the feed to load live books.</td></tr>
           </tbody>
         </table>
       </div>

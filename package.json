@@ -7,7 +7,7 @@
     "start": "node server.js",
     "test": "node --test tests/*.test.mjs",
     "build:pages": "bash scripts/build-pages.sh",
-    "check": "node --check server.js && node --check lib/core.js && node --check lib/polymarket.js && node --check lib/engine.js"
+    "check": "node --check server.js && node --check lib/core.js && node --check lib/polymarket.js && node --check lib/ensemble.js && node --check lib/features.js && node --check lib/turnover.js && node --check lib/engine.js"
   },
   "engines": {
     "node": ">=20"
