@@ -10,7 +10,11 @@ project, not the Node bot its README describes, so v3 is a fresh build of that s
 
 Newest first. Older entries are kept and marked `(previous)` instead of being deleted.
 
-### 2026-11-27 - Initial build
+### 2026-11-27 - Push b20f6d8
+
+- Initial build
+
+### 2026-11-27 - Initial build (previous)
 
 - Created `poly-bot-v3` from the radioman README spec.
 - Added a dependency free Node server with a live Polymarket book feed on port `3847`.
@@ -21,7 +25,6 @@ Newest first. Older entries are kept and marked `(previous)` instead of being de
 - Added the six strategy rules from the README as pure, testable functions.
 - Added GitHub Pages deployment and the append only README update log workflow.
 - Live orders are disabled in this push. No wallet key, token field or backend URL field is exposed in the UI.
-
 ## Scope right now
 
 This first push is the data and signal foundation. It does **not** place orders.
