@@ -1,0 +1,22 @@
+{
+  "mode": "observe",
+  "pollIntervalMs": 5000,
+  "stateFile": "data/state.json",
+  "logFile": "data/machine.log",
+  "assets": ["btc", "eth", "sol", "xrp"],
+  "windowSeconds": 300,
+  "strategy": {
+    "name": "btc_momentum",
+    "side": "follow_btc",
+    "betSizeUsdc": 25,
+    "maxBetsPerWindow": 1,
+    "minSecondsIntoWindow": 45,
+    "maxSecondsIntoWindow": 270,
+    "minBtcDeltaUsd": 20,
+    "minFavoriteOddsPct": 72,
+    "maxEntryOddsPct": 95,
+    "takeProfitOddsPct": 100,
+    "stopLossOddsPct": 0,
+    "respectBtcOnOddsFallback": true
+  }
+}

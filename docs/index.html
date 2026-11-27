@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poly Bot v3 - Polymarket Machine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">POLYMARKET MACHINE / V3</div>
+        <h1>Up or Down Signal Console</h1>
+      </div>
+      <div class="top-status">
+        <span class="pill" id="statusPill">STOPPED</span>
+        <span class="pill ghost" id="modePill">OBSERVE MODE</span>
+      </div>
+    </header>
+
+    <section class="notice">
+      <strong>No live orders in this push.</strong>
+      <span>The feed reads Polymarket books and shows signals. A wallet connection and order layer come next.</span>
+    </section>
+
+    <section class="controls">
+      <button id="startBtn" class="primary">Start feed</button>
+      <button id="stopBtn">Stop feed</button>
+      <button id="refreshBtn">Refresh once</button>
+      <span class="hint" id="updatedAt">Waiting for first poll</span>
+    </section>
+
+    <section class="grid metrics">
+      <article class="card metric">
+        <span class="label">Feed</span>
+        <strong id="feedValue">stopped</strong>
+        <small id="feedDetail">No poll yet</small>
+      </article>
+      <article class="card metric">
+        <span class="label">BTC spot</span>
+        <strong id="spotValue">-</strong>
+        <small id="deltaValue">No reference price yet</small>
+      </article>
+      <article class="card metric">
+        <span class="label">Current signal</span>
+        <strong id="signalValue">HOLD</strong>
+        <small id="signalReason">feed_not_started</small>
+      </article>
+      <article class="card metric">
+        <span class="label">Window</span>
+        <strong id="windowValue">-</strong>
+        <small id="strategyValue">btc_momentum</small>
+      </article>
+    </section>
+
+    <section class="card book-card">
+      <div class="section-head">
+        <h2>Live 5 minute books</h2>
+        <span class="hint" id="marketCount">0 markets</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Question</th>
+              <th>Up</th>
+              <th>Down</th>
+              <th>Best bid</th>
+              <th>Best ask</th>
+              <th>Liquidity</th>
+            </tr>
+          </thead>
+          <tbody id="marketRows">
+            <tr><td colspan="7" class="empty">Start the feed to load live books.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card logs-card">
+      <div class="section-head">
+        <h2>Machine log</h2>
+        <span class="hint" id="errorCount">0 errors</span>
+      </div>
+      <div id="logs" class="logs"><div class="empty">No log lines yet.</div></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
